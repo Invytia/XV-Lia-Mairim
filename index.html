@@ -92,15 +92,24 @@ section.dk{background:rgba(5,10,31,.62)}
 .nobox .big{font-family:'Cinzel',serif;font-size:21px;font-weight:700;letter-spacing:3px;color:#fff;line-height:1.5;text-shadow:var(--txs)}
 .nobox .big u{text-decoration:none;color:#fff1c4;border-bottom:2px solid var(--gold)}
 .nobox .srf{font-size:21px;margin-top:10px}
+/* pase nominal */
+.pase{position:relative;margin:26px auto 0;padding:34px 22px 30px;width:100%;max-width:400px;border:1px solid rgba(230,197,126,.75);background:linear-gradient(160deg,rgba(15,27,69,.92),rgba(5,10,31,.92));backdrop-filter:blur(5px);box-shadow:0 0 34px rgba(212,175,106,.25),inset 0 0 28px rgba(212,175,106,.08)}
+.pase:before{content:'';position:absolute;inset:7px;border:1px solid rgba(212,175,106,.3);pointer-events:none}
+.pase .pn{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;line-height:1.25;color:#fff;margin:6px 0 4px;text-shadow:var(--txs)}
+.pase .pl{font-family:'Cinzel',serif;font-size:11px;letter-spacing:5px;text-transform:uppercase;color:var(--gold);font-weight:600}
+.pase .pc{font-family:'Cinzel',serif;font-size:76px;font-weight:700;line-height:1.1;margin:2px 0 0}
+.pase .ps{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:#fff;text-shadow:var(--txs)}
+.pase .pf{margin-top:18px;font-size:10px;letter-spacing:3px;color:#c3cbe0;text-transform:uppercase}
 .fg{width:100%;max-width:400px;margin:0 auto 18px}
 .in{width:100%;padding:15px 0;background:transparent;border:0;border-bottom:1px solid rgba(212,175,106,.7);color:#fff;font:400 14px 'Montserrat',sans-serif;text-align:center;outline:none}
 .in:focus{border-bottom-color:#fff1c4}
 .in::placeholder{color:#c3cbe0}
 .in option{color:#111}
+.in:disabled{opacity:1;-webkit-text-fill-color:#fff;font-weight:500}
 textarea.in{resize:vertical;min-height:80px}
 select.in{appearance:none;text-align-last:center;cursor:pointer}
 .ft{font-family:'Pinyon Script',cursive;font-size:34px}
-@media(max-width:400px){.env-t h1{font-size:66px}.name{font-size:84px}.dat{font-size:27px}.hora{font-size:30px}.envl{width:300px;height:195px}.envl:before,.envl:after{border-top-width:97px;border-bottom-width:97px}.envl:before{border-right-width:150px}.envl:after{border-left-width:150px}.flap{border-left-width:150px;border-right-width:150px;border-top-width:105px}.cd{gap:8px}.cd div{width:64px}.map{height:240px}.nobox .big{font-size:18px}}
+@media(max-width:400px){.env-t h1{font-size:66px}.name{font-size:84px}.dat{font-size:27px}.hora{font-size:30px}.envl{width:300px;height:195px}.envl:before,.envl:after{border-top-width:97px;border-bottom-width:97px}.envl:before{border-right-width:150px}.envl:after{border-left-width:150px}.flap{border-left-width:150px;border-right-width:150px;border-top-width:105px}.cd{gap:8px}.cd div{width:64px}.map{height:240px}.nobox .big{font-size:18px}.pase .pn{font-size:26px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.a{opacity:1;transform:none}}
 </style>
 </head>
@@ -180,7 +189,23 @@ select.in{appearance:none;text-align-last:center;cursor:pointer}
     <button class="a d4 btn" id="cp" onclick="copyC()">Copiar CLABE</button>
   </section>
 
-  <section>
+  <!-- PASE NOMINAL (solo se muestra con ?id=n válido) -->
+  <section id="pase-sec" style="display:none">
+    <div class="a d1 ttl">Tu pase de entrada</div>
+    <div class="a d2 dat" style="font-size:26px">Esta invitación es para</div>
+    <div class="a z d3 pase">
+      <div class="pl">Invitado especial</div>
+      <div class="pn" id="pn"></div>
+      <div class="sep" style="margin:14px 0"><i>✦</i></div>
+      <div class="pl">Cuentas con</div>
+      <div class="pc gold" id="pc">0</div>
+      <div class="ps" id="pp">pases</div>
+      <div class="pf" id="pf"></div>
+    </div>
+    <p class="a d4 srf" style="margin-top:22px;font-size:20px">Presenta este pase el día del evento.</p>
+  </section>
+
+  <section class="dk">
     <div class="a d1 ttl">RSVP</div>
     <div class="a d2 dat" style="font-size:36px">Confirmar asistencia</div>
     <p class="a d3 srf" style="margin:14px auto 28px;font-size:20px">Agradeceremos tu confirmación lo antes posible.</p>
@@ -245,18 +270,31 @@ tick();setInterval(tick,1000);
 function copyC(){const t=document.getElementById('clabe').textContent,b=document.getElementById('cp'),ok=()=>{b.textContent='¡CLABE copiada!';setTimeout(()=>b.textContent='Copiar CLABE',2200)};
 if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok).catch(()=>{});else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()}}
 
-// RSVP y deseos (WhatsApp). Opcional: ?p=3 limita pases, ?n=Nombre prellena
-const WA='525530688851',q=new URLSearchParams(location.search),pases=parseInt(q.get('p'))||10,rn=document.getElementById('rn'),rs_=document.getElementById('rs'),rg=document.getElementById('rg');
-if(q.get('n')){rn.value=q.get('n');rn.disabled=true}
+// ===== LISTA DE INVITADOS: id -> [nombre, pases] (generada desde el Excel) =====
+const G={1:["Francisco Vite Reyes y Familia",7],2:["Alfredo Vite Reyes y Familia",5],3:["Primi Vite Reyes",3],4:["Saúl Vite Reyes y Familia",4],5:["Eduardo Vite y Familia",4],6:["Johana Vite y Familia",3],7:["David Vite",2],8:["Bertha Vite Martínez y Familia",4],9:["Ana Durán y Familia",3],10:["Neyda Durán y Familia",5],11:["Luis Durán y Familia",4],12:["Maribel Durán y Familia",5],13:["Romeo Vite Martínez y Familia",3],14:["Pablo Vite Martínez y Familia",4],15:["Pablo Vite y Familia",3],16:["Ericka Vite y Familia",3],17:["Jessica Vite y Familia",2],18:["Fermín Vite Martínez y Esposa",2],19:["Hilda Vite Martínez y Familia",4],20:["Lidia Morales y Regina",2],21:["David Dávila Donde y Familia",4],22:["Familia Cansino Guzmán",4],23:["Sr Delfino Guzmán y su distinguida Esposa",2],24:["Dra. Valeria Anaya",2],25:["Nohemí Castañon",2],26:["Martha Leticia Gómez",2],27:["Silvia Pérez",2],28:["Refugio Corona",2],29:["Esmeralda Flores",3],30:["Edwin Ramírez",5],31:["Christian García",2],32:["Sergio Arias",2],33:["Godofredo Piña y Familia",4],34:["Abundio Vite y Familia",5],35:["Petra Vite Martínez y Esposo",2],36:["Sres. Juan Antonio Anaya y Celia Martínez",2],37:["Jose Luis Anaya Martínez",1],38:["Kevin García",2],39:["Sarahid Barbosa y Familia",3],40:["Maria Bahena",2],41:["Jhon Aviles",1]};
+
+// Pase nominal: se abre con ?id=n
+const WA='525530688851',q=new URLSearchParams(location.search),gid=parseInt(q.get('id')),guest=G[gid]||null,
+rn=document.getElementById('rn'),rs_=document.getElementById('rs'),rg=document.getElementById('rg');
+const pases=guest?guest[1]:10;
+if(guest){
+  document.getElementById('pn').textContent=guest[0];
+  document.getElementById('pc').textContent=guest[1];
+  document.getElementById('pp').textContent=guest[1]===1?'pase':'pases';
+  document.getElementById('pf').textContent='Pase No. '+String(gid).padStart(2,'0');
+  document.getElementById('pase-sec').style.display='flex';
+  rn.value=guest[0];rn.disabled=true;
+}
 rs_.addEventListener('change',e=>{if(e.target.value==='yes'){rg.style.display='block';rg.innerHTML='<option value="" disabled selected>¿Cuántas personas asisten?</option>';for(let i=1;i<=pases;i++)rg.innerHTML+=`<option value="${i}">${i} persona${i>1?'s':''}</option>`}else{rg.style.display='none';rg.value=''}});
-function rsvp(){const n=rn.value.trim(),s=rs_.value,g=rg.value;
+function rsvp(){const n=rn.value.trim(),s=rs_.value,g=rg.value,ref=guest?` (Pase ${gid}, ${guest[1]} pase${guest[1]>1?'s':''})`:'';
 if(!n||!s){alert('Escribe tu nombre y elige una opción de asistencia.');return}
 if(s==='yes'&&!g){alert('Indica cuántas personas asistirán.');return}
-const m=s==='yes'?`¡Hola! Soy ${n}. Con gusto confirmo mi asistencia a los XV años de Lia Mairim. Seremos ${g} persona(s) en total.`:`¡Hola! Soy ${n}. Lamentablemente no podré asistir a los XV años de Lia Mairim. Agradezco mucho la invitación.`;
+const m=s==='yes'?`¡Hola! Soy ${n}${ref}. Con gusto confirmo mi asistencia a los XV años de Lia Mairim. Seremos ${g} persona(s) en total.`:`¡Hola! Soy ${n}${ref}. Lamentablemente no podré asistir a los XV años de Lia Mairim. Agradezco mucho la invitación.`;
 open(`https://wa.me/${WA}?text=${encodeURIComponent(m)}`,'_blank')}
 function wish(){const n=document.getElementById('wn').value.trim(),w=document.getElementById('wm').value.trim();
 if(!n||!w){alert('Escribe tu nombre y tu mensaje.');return}
 open(`https://wa.me/${WA}?text=${encodeURIComponent(`Hola Lia Mairim, soy ${n}. Te envío este mensaje con mucho cariño:\n\n"${w}"`)}`,'_blank')}
+if(guest)document.getElementById('wn').value=guest[0];
 </script>
 </body>
 </html>
